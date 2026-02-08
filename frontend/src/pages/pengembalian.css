@@ -1,0 +1,35 @@
+.pengembalian-page {
+  padding: 20px;
+}
+
+.pengembalian-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.pengembalian-table th,
+.pengembalian-table td {
+  padding: 10px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.status-pinjam {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.status-kembali {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.btn-kembali {
+  background: #16a34a;
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}

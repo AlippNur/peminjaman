@@ -1,0 +1,17 @@
+.peminjaman-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.peminjaman-form input {
+  padding: 8px;
+}
+
+.peminjaman-form button {
+  padding: 8px 15px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
