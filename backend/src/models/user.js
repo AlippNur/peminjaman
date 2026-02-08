@@ -1,5 +1,5 @@
 const koneksi = require("./db");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 
 const selectUsers = (callback) => {
   koneksi.query("SELECT id, nama, username, role FROM users", callback);
@@ -39,6 +39,15 @@ const deleteUser = (id, callback) => {
   koneksi.query("DELETE FROM users WHERE id = ?", [id], callback);
 };
 
+const updatePassword = (id, password, callback) => {
+  const hashedPassword = bcrypt.hashSync(password, 10);
+  koneksi.query(
+    "UPDATE users SET password = ? WHERE id = ?",
+    [hashedPassword, id],
+    callback
+  );
+};
+
 const findByUsername = (username, callback) => {
   koneksi.query("SELECT * FROM users WHERE username = ?", [username], callback);
 };
@@ -50,5 +59,6 @@ module.exports = {
   insertUser,
   updateUser,
   deleteUser,
+  updatePassword,
   findByUsername
 };

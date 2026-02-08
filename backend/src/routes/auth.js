@@ -5,6 +5,9 @@ const userController = require("../controllers/userControllers");
 // LOGIN
 router.post("/login", userController.login);
 
+// REGISTER
+router.post("/register", userController.register);
+
 // USER CRUD
 router.get("/users", userController.index);
 router.post("/users", userController.storeUser);
