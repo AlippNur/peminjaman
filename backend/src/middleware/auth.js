@@ -1,6 +1,20 @@
+const jwt = require('jsonwebtoken');
+
 module.exports = (req, res, next) => {
-  if (!req.session.user) {
-    return res.status(401).json({ message: 'Belum login' });
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Format: "Bearer <token>"
+
+  if (!token) {
+    return res.status(401).json({ message: 'Belum login (Token tidak ada)' });
   }
-  next();
+
+  jwt.verify(token, "RAHASIA_JWT", (err, user) => {
+    if (err) {
+      return res.status(403).json({ message: 'Token tidak valid' });
+    }
+
+    // Simpan data user hasil decode ke request agar bisa dipakai di middleware berikutnya
+    req.user = user;
+    next();
+  });
 };

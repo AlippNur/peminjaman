@@ -1,61 +1,103 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "../services/api";
 
 export default function AjukanPeminjaman() {
-  const [nama, setNama] = useState("");
-  const [alat, setAlat] = useState("");
+  const [alatList, setAlatList] = useState([]);
+  const [selectedAlat, setSelectedAlat] = useState("");
+  const [jumlah, setJumlah] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    fetchAlat();
+  }, []);
+
+  const fetchAlat = async () => {
+    try {
+      const res = await api.get("/api/peminjam/alat");
+      setAlatList(res.data);
+    } catch (err) {
+      console.error("Gagal mengambil daftar alat:", err);
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
 
-    const data = JSON.parse(localStorage.getItem("peminjaman")) || [];
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user || !user.id) {
+        alert("Sesi habis, silakan login kembali.");
+        return;
+      }
 
-    const peminjamanBaru = {
-      id: Date.now(),
-      nama,
-      alat,
-      tanggal: new Date().toLocaleDateString(),
-      status: "Menunggu",
-      disetujuiPetugas: false,
-      disetujuiAdmin: false,
-    };
+      await api.post("/api/peminjam/pinjam", {
+        user_id: user.id,
+        alat_id: selectedAlat,
+        jumlah: Number(jumlah),
+      });
 
-    data.push(peminjamanBaru);
-    localStorage.setItem("peminjaman", JSON.stringify(data));
-
-    alert("Pengajuan berhasil dikirim");
-
-    setNama("");
-    setAlat("");
+      alert("Pengajuan peminjaman berhasil terkirim!");
+      setSelectedAlat("");
+      setJumlah(1);
+    } catch (err) {
+      console.error("Gagal mengajukan peminjaman:", err.response?.data);
+      alert("Gagal mengajukan peminjaman. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div>
+    <div style={{ padding: "20px" }}>
       <h2>Ajukan Peminjaman</h2>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Nama</label>
+      <form onSubmit={handleSubmit} style={{ maxWidth: "400px" }}>
+        <div style={{ marginBottom: "15px" }}>
+          <label>Pilih Alat</label>
+          <br />
+          <select
+            value={selectedAlat}
+            onChange={(e) => setSelectedAlat(e.target.value)}
+            required
+            style={{ width: "100%", padding: "8px", borderRadius: "4px" }}
+          >
+            <option value="">-- Pilih Alat --</option>
+            {alatList.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.nama} (Stok: {a.stok})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div style={{ marginBottom: "15px" }}>
+          <label>Jumlah</label>
           <br />
           <input
-            type="text"
-            value={nama}
-            onChange={(e) => setNama(e.target.value)}
+            type="number"
+            min="1"
+            value={jumlah}
+            onChange={(e) => setJumlah(e.target.value)}
             required
+            style={{ width: "100%", padding: "8px", borderRadius: "4px" }}
           />
         </div>
 
-        <div>
-          <label>Nama Alat</label>
-          <br />
-          <input
-            type="text"
-            value={alat}
-            onChange={(e) => setAlat(e.target.value)}
-            required
-          />
-        </div>
-
-        <button type="submit">Ajukan</button>
+        <button
+          type="submit"
+          disabled={isLoading || !selectedAlat}
+          style={{
+            padding: "10px 20px",
+            background: "#4e73df",
+            color: "white",
+            border: "none",
+            borderRadius: "4px",
+            cursor: "pointer"
+          }}
+        >
+          {isLoading ? "Mengirim..." : "Ajukan Peminjaman"}
+        </button>
       </form>
     </div>
   );

@@ -68,7 +68,6 @@ function App() {
         />
         <Route path="/admin/alat" element={<KelolaAlat />} />
         <Route path="/admin/user" element={<KelolaUser />} />
-        <Route path="/admin/peminjaman" element={<Peminjaman />} />
         <Route path="/admin/pengembalian" element={<Pengembalian />} />
         <Route path="/admin/log" element={<LogAktivitas />} />
         <Route path="/petugas/dashboard" element={<DashboardPetugas />} />
@@ -81,9 +80,9 @@ function App() {
         <Route path="/petugas/laporan" element={<CetakLaporan />} />
         <Route path="/peminjam/ajukan" element={<AjukanPeminjaman />} />
         <Route path="/admin/peminjaman" element={<DataPeminjaman />} />
-<Route path="/admin/pengembalian" element={<DataPengembalian />} />
-<Route path="/peminjam/daftar-alat" element={<DaftarAlat />} />
-<Route path="/petugas/persetujuan" element={<PersetujuanPeminjaman />} />
+        <Route path="/admin/pengembalian" element={<DataPengembalian />} />
+        <Route path="/peminjam/daftar-alat" element={<DaftarAlat />} />
+        <Route path="/petugas/persetujuan" element={<PersetujuanPeminjaman />} />
       </Routes>
     </BrowserRouter>
   );

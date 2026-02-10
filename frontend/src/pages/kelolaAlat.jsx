@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import api from "../services/api"; // Impor service API
 
 const KelolaAlat = () => {
   const [namaAlat, setNamaAlat] = useState("");
@@ -6,53 +7,55 @@ const KelolaAlat = () => {
   const [stok, setStok] = useState("");
   const [alat, setAlat] = useState([]);
 
-  // 1️⃣ Ambil data dari localStorage saat halaman dibuka
-  useEffect(() => {
-    const savedAlat = JSON.parse(localStorage.getItem("alat"));
-    if (savedAlat && savedAlat.length > 0) {
-      setAlat(savedAlat);
-    } else {
-      // data awal (default)
-      const defaultAlat = [
-        { id: 1, nama: "Laptop", kategori: "Elektronik", stok: 5 },
-        { id: 2, nama: "Proyektor", kategori: "Elektronik", stok: 2 },
-      ];
-      setAlat(defaultAlat);
-      localStorage.setItem("alat", JSON.stringify(defaultAlat));
+  // 1️⃣ Ambil data dari API saat halaman dibuka
+  const fetchAlat = async () => {
+    try {
+      const res = await api.get("/api/admin/alat");
+      setAlat(res.data);
+    } catch (err) {
+      console.error("Gagal mengambil data alat:", err.response?.data);
     }
+  };
+
+  useEffect(() => {
+    fetchAlat();
   }, []);
 
-  // 2️⃣ Simpan ke localStorage setiap data alat berubah
-  useEffect(() => {
-    if (alat.length > 0) {
-      localStorage.setItem("alat", JSON.stringify(alat));
-    }
-  }, [alat]);
-
-  // 3️⃣ Tambah alat
-  const tambahAlat = () => {
+  // 2️⃣ Tambah alat via API
+  const tambahAlat = async () => {
     if (!namaAlat || !kategori || !stok) {
       alert("Semua field wajib diisi");
       return;
     }
 
-    const alatBaru = {
-      id: Date.now(),
-      nama: namaAlat,
-      kategori,
-      stok: Number(stok),
-    };
-
-    setAlat([...alat, alatBaru]);
-    setNamaAlat("");
-    setKategori("");
-    setStok("");
+    try {
+      await api.post("/api/admin/alat", {
+        nama: namaAlat,
+        kategori,
+        stok: Number(stok),
+      });
+      alert("Alat berhasil ditambahkan");
+      setNamaAlat("");
+      setKategori("");
+      setStok("");
+      fetchAlat(); // Refresh data
+    } catch (err) {
+      console.error("Gagal menambah alat:", err.response?.data);
+      alert("Gagal menambah alat");
+    }
   };
 
-  // 4️⃣ Hapus alat
-  const hapusAlat = (id) => {
+  // 3️⃣ Hapus alat via API
+  const hapusAlat = async (id) => {
     if (!window.confirm("Yakin hapus alat ini?")) return;
-    setAlat(alat.filter((a) => a.id !== id));
+    try {
+      await api.delete(`/api/admin/alat/${id}`);
+      alert("Alat berhasil dihapus");
+      fetchAlat(); // Refresh data
+    } catch (err) {
+      console.error("Gagal menghapus alat:", err.response?.data);
+      alert("Gagal menghapus alat");
+    }
   };
 
   return (

@@ -2,19 +2,20 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const role = require('../middleware/role');
+const peminjamanController = require('../controllers/peminjamanController');
+const alatController = require('../controllers/alatController');
 
 router.get('/dashboard', auth, role('peminjam'), (req, res) => {
-  req.db.query('SELECT * FROM alat', (err, data) => {
-    res.render('peminjam/dashboard', { data });
-  });
+  res.json({ message: 'Welcome Peminjam', user: req.user });
 });
 
-router.get('/pinjam/:id', auth, role('peminjam'), (req, res) => {
-  req.db.query(
-    'INSERT INTO peminjaman (user_id, tanggal_pinjam, status) VALUES (?, CURDATE(), "menunggu")',
-    [req.session.user.id],
-    () => res.redirect('/peminjam/dashboard')
-  );
-});
+// Lihat daftar alat yang bisa dipinjam
+router.get('/alat', auth, role('peminjam'), alatController.index);
+
+// Ajukan peminjaman
+router.post('/pinjam', auth, role('peminjam'), peminjamanController.apply);
+
+// Riwayat peminjaman
+router.get('/riwayat/:id', auth, role('peminjam'), peminjamanController.history);
 
 module.exports = router;

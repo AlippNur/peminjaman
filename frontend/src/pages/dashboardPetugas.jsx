@@ -40,7 +40,7 @@ const DashboardPetugas = () => {
           className="card logout"
           onClick={() => {
             localStorage.clear();
-            navigate("/login");
+            navigate("/");
           }}
         >
           <h2>🚪 Logout</h2>

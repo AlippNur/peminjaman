@@ -17,7 +17,7 @@ export default function AdminDashboard() {
           <li onClick={() => navigate("/admin/peminjaman")}>Peminjaman</li>
           <li onClick={() => navigate("/admin/pengembalian")}>Pengembalian</li>
           <li onClick={() => navigate("/admin/log-aktivitas")}>Log Aktivitas</li>
-          <li onClick={() => navigate("/login")} className="logout">
+          <li onClick={() => navigate("/")} className="logout">
             Logout
           </li>
         </ul>
