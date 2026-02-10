@@ -1,76 +1,72 @@
-import { useState } from "react";
-import "./pengembalian.css";
+import { useEffect, useState } from "react";
 
-export default function Pengembalian() {
-  const [data, setData] = useState([
-    {
-      id: 1,
-      nama: "Andi",
-      alat: "Laptop",
-      tanggal: "2026-02-01",
-      status: "Dipinjam",
-    },
-    {
-      id: 2,
-      nama: "Budi",
-      alat: "Proyektor",
-      tanggal: "2026-02-02",
-      status: "Dipinjam",
-    },
-  ]);
+const Pengembalian = () => {
+  const [data, setData] = useState([]);
 
-  const handleKembalikan = (id) => {
-    const updateData = data.map((item) =>
-      item.id === id ? { ...item, status: "Dikembalikan" } : item
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = () => {
+    const peminjaman =
+      JSON.parse(localStorage.getItem("peminjaman")) || [];
+    setData(peminjaman);
+  };
+
+  const kembalikan = (id) => {
+    const peminjaman =
+      JSON.parse(localStorage.getItem("peminjaman")) || [];
+
+    const updated = peminjaman.map((p) =>
+      p.id === id
+        ? { ...p, status: "menunggu_pengembalian" }
+        : p
     );
-    setData(updateData);
+
+    localStorage.setItem("peminjaman", JSON.stringify(updated));
+    loadData();
+    alert("Pengembalian diajukan, tunggu konfirmasi petugas");
   };
 
   return (
-    <div className="pengembalian-page">
-      <h1>Pengembalian Alat</h1>
+    <div style={{ padding: 30 }}>
+      <h2>↩️ Pengembalian Alat</h2>
 
-      <table className="pengembalian-table">
+      <table border="1" width="100%" cellPadding="10">
         <thead>
           <tr>
-            <th>No</th>
-            <th>Nama Peminjam</th>
-            <th>Nama Alat</th>
-            <th>Tanggal Pinjam</th>
+            <th>Alat</th>
             <th>Status</th>
             <th>Aksi</th>
           </tr>
         </thead>
+
         <tbody>
-          {data.map((item, index) => (
-            <tr key={item.id}>
-              <td>{index + 1}</td>
-              <td>{item.nama}</td>
-              <td>{item.alat}</td>
-              <td>{item.tanggal}</td>
-              <td>
-                <span
-                  className={
-                    item.status === "Dipinjam" ? "status-pinjam" : "status-kembali"
-                  }
-                >
-                  {item.status}
-                </span>
-              </td>
-              <td>
-                {item.status === "Dipinjam" && (
-                  <button
-                    className="btn-kembali"
-                    onClick={() => handleKembalikan(item.id)}
-                  >
-                    Kembalikan
-                  </button>
-                )}
+          {data.filter(p => p.status === "disetujui").length === 0 ? (
+            <tr>
+              <td colSpan="3" align="center">
+                Tidak ada alat yang bisa dikembalikan
               </td>
             </tr>
-          ))}
+          ) : (
+            data
+              .filter(p => p.status === "disetujui")
+              .map((p) => (
+                <tr key={p.id}>
+                  <td>{p.namaAlat}</td>
+                  <td>{p.status}</td>
+                  <td>
+                    <button onClick={() => kembalikan(p.id)}>
+                      Kembalikan
+                    </button>
+                  </td>
+                </tr>
+              ))
+          )}
         </tbody>
       </table>
     </div>
   );
-}
+};
+
+export default Pengembalian;

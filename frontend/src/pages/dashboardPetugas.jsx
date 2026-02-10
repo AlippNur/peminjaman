@@ -1,44 +1,54 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import "./DashboardPetugas.css";
 
 const DashboardPetugas = () => {
+  const navigate = useNavigate();
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Dashboard Petugas</h1>
-      <p>Selamat datang, Petugas 👋</p>
+    <div className="dashboard">
+      <header className="dashboard-header">
+        <h1>👮 Dashboard Petugas</h1>
+        <p>Selamat datang, <strong>Petugas</strong></p>
+      </header>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "15px", marginTop: "20px" }}>
-        
-        <Link to="/petugas/peminjaman" style={cardStyle}>
-          <h3>Menyetujui Peminjaman</h3>
+      <div className="dashboard-grid">
+        <div
+          className="card"
+          onClick={() => navigate("/petugas/peminjaman")}
+        >
+          <h2>✔ Menyetujui Peminjaman</h2>
           <p>Kelola pengajuan peminjaman alat</p>
-        </Link>
+        </div>
 
-        <Link to="/petugas/pengembalian" style={cardStyle}>
-          <h3>Memantau Pengembalian</h3>
+        <div
+          className="card"
+          onClick={() => navigate("/petugas/pengembalian")}
+        >
+          <h2>🔄 Memantau Pengembalian</h2>
           <p>Lihat status pengembalian alat</p>
-        </Link>
+        </div>
 
-        <Link to="/petugas/laporan" style={cardStyle}>
-          <h3>Cetak Laporan</h3>
+        <div
+          className="card"
+          onClick={() => navigate("/petugas/laporan")}
+        >
+          <h2>🧾 Cetak Laporan</h2>
           <p>Generate laporan peminjaman</p>
-        </Link>
+        </div>
 
-        <Link to="/logout" style={{ ...cardStyle, backgroundColor: "#ffdddd" }}>
-          <h3>Logout</h3>
-        </Link>
-
+        <div
+          className="card logout"
+          onClick={() => {
+            localStorage.clear();
+            navigate("/login");
+          }}
+        >
+          <h2>🚪 Logout</h2>
+          <p>Keluar dari sistem</p>
+        </div>
       </div>
     </div>
   );
-};
-
-const cardStyle = {
-  padding: "20px",
-  border: "1px solid #ddd",
-  borderRadius: "10px",
-  textDecoration: "none",
-  color: "#000",
-  backgroundColor: "#f9f9f9",
 };
 
 export default DashboardPetugas;
